@@ -1,0 +1,74 @@
+// Crowd illustration: one figure per member of an example church.
+const crowd = document.querySelector('.crowd');
+const controls = document.querySelector('.crowd-controls');
+const crowdStatus = document.querySelector('#crowd-status');
+const MEMBERS = 360;
+const groups = { usual: 14, teaching: 31, hospitality: 46, encouragement: 39, mercy: 27 };
+
+// Seeded so everyone sees the same crowd on every visit.
+function pick(count, seed) {
+  const chosen = new Set();
+  while (chosen.size < count) {
+    seed = (seed * 48271) % 2147483647;
+    chosen.add(seed % MEMBERS);
+  }
+  return chosen;
+}
+const members = Object.fromEntries(
+  Object.entries(groups).map(([name, count], i) => [name, pick(count, 7919 * (i + 3))])
+);
+for (let i = 0; i < MEMBERS; i++) {
+  const person = document.createElement('i');
+  person.style.setProperty('--d', (i % 40) * 8);
+  crowd.append(person);
+}
+function show(name) {
+  [...crowd.children].forEach((person, i) => {
+    const usual = members.usual.has(i);
+    person.classList.toggle('usual', usual);
+    person.classList.toggle('found', !usual && members[name].has(i));
+  });
+  controls.querySelectorAll('button').forEach((b) =>
+    b.setAttribute('aria-pressed', String(b.dataset.gift === name)));
+  const found = crowd.querySelectorAll('.found').length;
+  crowdStatus.textContent = name === 'usual'
+    ? `${groups.usual} people do most of the work.`
+    : `${found} more people with a gift for ${name}.`;
+}
+controls.hidden = false;
+controls.addEventListener('click', (e) => {
+  const button = e.target.closest('button');
+  if (button) show(button.dataset.gift);
+});
+show('usual');
+
+// Early access form. The destination is the form's action attribute in index.html.
+const form = document.querySelector('#lead-form');
+const formStatus = document.querySelector('#form-status');
+function report(message, isError) {
+  formStatus.textContent = message;
+  formStatus.classList.toggle('error', isError);
+}
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const endpoint = form.getAttribute('action');
+  if (!endpoint) {
+    report('Sign-ups aren’t open yet, so nothing was sent. Please check back soon.', true);
+    return;
+  }
+  const button = form.querySelector('button');
+  button.disabled = true;
+  report('Sending…', false);
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) throw new Error(res.status);
+    form.reset();
+    report('You’re on the list. We’ll email you when Ecclora is ready.', false);
+  } catch {
+    report('That didn’t go through. Check your connection and try again.', true);
+  } finally {
+    button.disabled = false;
+  }
+});
