@@ -1,3 +1,11 @@
+// Analytics. Never send names, emails or church names. Does nothing if the tracker is blocked.
+function track(name, properties) {
+  window.tinyAnalytics?.track(name, properties);
+}
+document.querySelectorAll('[data-placement]').forEach((link) =>
+  link.addEventListener('click', () =>
+    track('early_access_clicked', { placement: link.dataset.placement })));
+
 // Crowd illustration: one figure per member of an example church.
 const crowd = document.querySelector('.crowd');
 const controls = document.querySelector('.crowd-controls');
@@ -64,9 +72,14 @@ form.addEventListener('submit', async (e) => {
       method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' },
     });
     if (!res.ok) throw new Error(res.status);
+    track('early_access_submitted', {
+      church_size: form.elements.size.value,
+      struggle: form.elements.need.value || 'Not answered',
+    });
     form.reset();
     report('You’re on the list. We’ll email you when Ecclora is ready.', false);
   } catch {
+    track('early_access_failed');
     report('That didn’t go through. Check your connection and try again.', true);
   } finally {
     button.disabled = false;
