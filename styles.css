@@ -188,7 +188,7 @@ footer p { max-width: 36em; color: var(--muted); font-size: .92rem; }
 
 @media (max-width: 860px) {
   .nav nav { display: none; }
-  .nav { justify-content: space-between; }
+  .nav { justify-content: space-between; gap: .75rem; }
   .crowd-copy, .split, .split-flip, .rooms, .people, .pricing, .faq, .signup-grid, .step-wide, .rooms-calendar { grid-template-columns: minmax(0, 1fr); }
   .split-flip .split-copy { order: 0; }
   .step-wide, .rooms-calendar { gap: 1.5rem; }
@@ -198,6 +198,10 @@ footer p { max-width: 36em; color: var(--muted); font-size: .92rem; }
   .crowd { grid-template-columns: repeat(20, 1fr); gap: 9px 4px; }
   .pair { grid-template-columns: 1fr; gap: 0; }
   footer { flex-direction: column; }
+}
+@media (max-width: 350px) {
+  .nav .wordmark { font-size: 1.2rem; }
+  .nav .btn { padding-inline: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

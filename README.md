@@ -1,4 +1,4 @@
-# Ecclora landing page
+# EveryMember landing page
 
 Plain HTML, CSS and JavaScript with no build step. Preview it with `python3 -m http.server` and open http://localhost:8000.
 
@@ -8,7 +8,7 @@ Plain HTML, CSS and JavaScript with no build step. Preview it with `python3 -m h
 
 ## Early access form
 
-The form posts to a Google Apps Script web app, which adds a row to the "Ecclora leads" Google Sheet. Its URL is the `action` of `#lead-form` in `index.html`. When you edit the script, publish a new version of the same deployment so the URL stays the same.
+The form posts to a Google Apps Script web app, which adds a row to the "EveryMember leads" Google Sheet. Its URL is the `action` of `#lead-form` in `index.html`. When you edit the script, publish a new version of the same deployment so the URL stays the same.
 
 ## Analytics
 

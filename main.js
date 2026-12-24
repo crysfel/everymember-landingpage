@@ -77,7 +77,7 @@ form.addEventListener('submit', async (e) => {
       struggle: form.elements.need.value || 'Not answered',
     });
     form.reset();
-    report('You’re on the list. We’ll email you when Ecclora is ready.', false);
+    report('You’re on the list. We’ll email you when EveryMember is ready.', false);
   } catch {
     track('early_access_failed');
     report('That didn’t go through. Check your connection and try again.', true);
