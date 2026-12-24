@@ -185,6 +185,7 @@ form .btn { width: 100%; margin-top: .25rem; }
 
 footer { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem 3rem; padding-block: 2.5rem; }
 footer p { max-width: 36em; color: var(--muted); font-size: .92rem; }
+footer .tagline { margin-top: .35rem; color: var(--ink); white-space: nowrap; }
 
 @media (max-width: 860px) {
   .nav nav { display: none; }
