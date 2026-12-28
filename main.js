@@ -1,3 +1,23 @@
+// Text shown by this script, in the language of the page.
+const text = {
+  en: {
+    usual: (count) => `${count} people do most of the work.`,
+    found: (count, gift) => `${count} more people with a gift for ${gift}.`,
+    closed: 'Sign-ups aren’t open yet, so nothing was sent. Please check back soon.',
+    sending: 'Sending…',
+    sent: 'You’re on the list. We’ll email you when EveryMember is ready.',
+    failed: 'That didn’t go through. Check your connection and try again.',
+  },
+  es: {
+    usual: (count) => `${count} personas hacen la mayor parte del trabajo.`,
+    found: (count, gift) => `${count} personas más con el don de ${gift}.`,
+    closed: 'El registro aún no está abierto, así que no se envió nada. Vuelve pronto.',
+    sending: 'Enviando…',
+    sent: 'Ya estás en la lista. Te escribiremos cuando EveryMember esté listo.',
+    failed: 'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.',
+  },
+}[document.documentElement.lang];
+
 // Analytics. Never send names, emails or church names. Does nothing if the tracker is blocked.
 function track(name, properties) {
   window.tinyAnalytics?.track(name, properties);
@@ -38,10 +58,11 @@ function show(name) {
   });
   controls.querySelectorAll('button').forEach((b) =>
     b.setAttribute('aria-pressed', String(b.dataset.gift === name)));
+  const gift = controls.querySelector(`[data-gift="${name}"]`).textContent.toLowerCase();
   const found = crowd.querySelectorAll('.found').length;
   crowdStatus.textContent = name === 'usual'
-    ? `${groups.usual} people do most of the work.`
-    : `${found} more people with a gift for ${name}.`;
+    ? text.usual(groups.usual)
+    : text.found(found, gift);
 }
 controls.hidden = false;
 controls.addEventListener('click', (e) => {
@@ -50,7 +71,7 @@ controls.addEventListener('click', (e) => {
 });
 show('usual');
 
-// Early access form. The destination is the form's action attribute in index.html.
+// Early access form. The destination is the form's action attribute in each page.
 const form = document.querySelector('#lead-form');
 const formStatus = document.querySelector('#form-status');
 function report(message, isError) {
@@ -61,12 +82,12 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const endpoint = form.getAttribute('action');
   if (!endpoint) {
-    report('Sign-ups aren’t open yet, so nothing was sent. Please check back soon.', true);
+    report(text.closed, true);
     return;
   }
   const button = form.querySelector('button');
   button.disabled = true;
-  report('Sending…', false);
+  report(text.sending, false);
   try {
     const res = await fetch(endpoint, {
       method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' },
@@ -77,10 +98,10 @@ form.addEventListener('submit', async (e) => {
       struggle: form.elements.need.value || 'Not answered',
     });
     form.reset();
-    report('You’re on the list. We’ll email you when EveryMember is ready.', false);
+    report(text.sent, false);
   } catch {
     track('early_access_failed');
-    report('That didn’t go through. Check your connection and try again.', true);
+    report(text.failed, true);
   } finally {
     button.disabled = false;
   }
