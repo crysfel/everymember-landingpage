@@ -25,6 +25,15 @@ The form posts to a Google Apps Script web app, which adds a row to the "EveryMe
 | `early_access_clicked` | `placement`: nav, hero or pricing |
 | `early_access_submitted` | `church_size`, `struggle` |
 | `early_access_failed` | none |
+| `spiritual_gifts_clicked` | `gift`: usual, teaching, hospitality, encouragement or mercy; `placement`: crowd_demo; `language`: en or es |
+
+The spiritual gifts event fires once per user click (including keyboard activation and repeat clicks) on the interactive example church, including the "usual helpers" reset. It does not fire when the default illustration is rendered. The stable English gift keys match across both languages and refer only to filters in the fictional example, not a visitor's own gifts.
+
+Use TinyAnalytics' event breakdown grouped by `gift` and/or `language` to compare clicks and unique visitors. Filter out `gift=usual` to measure interest in individual gifts. For a landing-page conversion funnel, use pageview (path `/` or `/es/`) → `spiritual_gifts_clicked` → `early_access_clicked` → `early_access_submitted`. Existing tracker attribution captures campaign traffic independently. Do not send survey answers, results, names or other personal data.
+
+The public landing pages show static assessment and results screenshots; there is no live survey, start button, completion or results view to instrument. The authenticated assessment belongs to the separate EveryMember app; its lifecycle events require a separate app instrumentation effort. Demo interactions must not be counted as survey starts or completions.
+
+Run the dependency-free analytics regression tests with `node --test tests/analytics.test.cjs`.
 
 ## Deploy
 

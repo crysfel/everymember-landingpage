@@ -66,8 +66,15 @@ function show(name) {
 }
 controls.hidden = false;
 controls.addEventListener('click', (e) => {
-  const button = e.target.closest('button');
-  if (button) show(button.dataset.gift);
+  const button = e.target.closest('button[data-gift]');
+  if (!button || !Object.hasOwn(groups, button.dataset.gift)) return;
+  const gift = button.dataset.gift;
+  show(gift);
+  track('spiritual_gifts_clicked', {
+    gift,
+    placement: 'crowd_demo',
+    language: document.documentElement.lang,
+  });
 });
 show('usual');
 
